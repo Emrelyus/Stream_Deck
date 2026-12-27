@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tableti bağla</title><link rel="icon" href="/icon.svg">
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:#0b0d10;color:#f1f2f4;font:16px/1.55 "Segoe UI",system-ui,sans-serif;padding:clamp(20px,5vw,56px)}
+main{max-width:1000px;margin:auto}h1{font-size:30px;font-weight:600}h2{font-size:20px;font-weight:600;margin-bottom:14px}
+.d{color:#a4aab4}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin:28px 0}
+section{background:#17191d;border-radius:16px;padding:26px}
+#qr{background:#fff;border-radius:12px;width:210px;padding:4px;margin-bottom:16px}#qr svg{display:block;width:100%;height:auto}
+code{font:600 17px Consolas,monospace;color:#fff}.pin{font-size:32px;letter-spacing:.16em}
+ol{padding-left:20px;display:grid;gap:9px}.st{background:#22252b;border-radius:10px;padding:11px 14px;margin-bottom:18px;font-weight:600}
+</style></head><body><main>
+<h1>Tableti bağla</h1><p class="d">Wi-Fi ve USB aynı paneli açar. Hangisi kolayınıza gelirse onu kullanın.</p>
+<div class="g">
+<section><h2>Wi-Fi ile</h2><div class="st" id="wst"></div><div id="qr"></div>
+<p>Tabletin kamerasıyla kodu okutun. Tablet aynı ağda olmalı.</p><br><p>Chrome “Bağlantınız gizli değil” derse Gelişmiş’e, sonra “siteye ilerle”ye dokunun. Sertifikayı bu bilgisayar ürettiği için uyarı normaldir; tablet ekranının açık kalması buna bağlı.</p><br><p>Sayfa açılmıyorsa klasördeki <code>wifi-izni.cmd</code> dosyasını bir kez çalıştırın; Windows güvenlik duvarı engelliyordur.</p><br>
+<p class="d">Kamera okumuyorsa tarayıcıya yazın:</p><p id="urls"></p><br><p class="d">Sorarsa eşleştirme kodu:</p><p><code class="pin" id="pin"></code></p></section>
+<section><h2>USB kablosu ile</h2><div class="st" id="ust"></div>
+<ol><li>Bir kereliğine klasördeki <code>usb-kur.cmd</code> dosyasını çalıştırın.</li>
+<li>Tablette Ayarlar › Tablet hakkında › Yapım numarasına 7 kez dokunun.</li>
+<li>Geliştirici seçeneklerinden USB hata ayıklamayı açın.</li>
+<li>Kabloyu takın, tablette çıkan izin sorusunu onaylayın. Panel kendiliğinden açılır.</li></ol></section>
+</div>
+<p class="d">Bu sayfayı kapatabilirsiniz. Tablet Deck penceresi açık kaldıkça panel çalışır.</p>
+</main><script>
+const $=i=>document.getElementById(i);let last='';
+async function tick(){try{const j=await(await fetch('/pc.json')).json();
+$('pin').textContent=j.pin;
+const k=JSON.stringify(j.urls);if(k!==last){last=k;$('qr').hidden=!j.urls.length;$('qr').innerHTML=j.urls[0]?j.urls[0].qr:'';
+$('urls').replaceChildren(...j.urls.map(u=>{const p=document.createElement('p'),c=document.createElement('code');c.textContent=u.url;p.append(c,' ('+u.name+')');return p}))}
+$('wst').textContent=j.clients?j.clients+' cihaz Wi-Fi ile bağlı':j.urls.length?'Tablet bekleniyor':'Bilgisayar bir ağa bağlı değil';
+const d=j.usb.devices;$('ust').textContent=!j.usb.adb?'USB desteği henüz kurulu değil (1. adım)':d.some(x=>x.state==='device')?'Tablet USB ile bağlı':d.some(x=>x.state==='unauthorized')?'Tabletteki izin sorusunu onaylayın':'Kablo bekleniyor';
+}catch{$('wst').textContent='Tablet Deck kapalı görünüyor'}setTimeout(tick,2000)}tick();
+</script></body></html>

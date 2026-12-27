@@ -1,0 +1,7 @@
+node_modules/
+helper/DeckHelper.exe
+config.json
+platform-tools/
+helper/TabletDeck.exe
+cert.json
+claude-usage.json
